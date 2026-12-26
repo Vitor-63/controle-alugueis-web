@@ -1,0 +1,65 @@
+{% extends "alugueis/base.html" %}
+{% load alugueis_extras %}
+
+{% block title %}Pessoas — Controle de Aluguéis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Pessoas (Inquilinos)</h1>
+    <p class="page-subtitle">O nome aceita letras com acentos, espaço, hífen e apóstrofo. O CPF é aceito com ou sem pontuação.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'alugueis:pessoa_nova' %}">+ Nova pessoa</a>
+</div>
+
+<div class="toolbar">
+  <form class="search-form" method="get">
+    <label for="busca-pessoa" class="muted">Buscar:</label>
+    <input id="busca-pessoa" type="text" name="q" value="{{ busca }}" placeholder="Nome, CPF ou e-mail">
+    <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+  </form>
+</div>
+
+{% if itens %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>CPF</th>
+          <th>E-mail</th>
+          <th>Contrato ativo</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in itens %}
+          <tr>
+            <td><strong>{{ item.obj.nome }}</strong></td>
+            <td class="mono">{{ item.obj.cpf|cpf_formatado }}</td>
+            <td>{{ item.obj.email|default:"—" }}</td>
+            <td>
+              {% if item.contratos_ativos %}
+                {% for contrato in item.contratos_ativos %}
+                  <span class="badge badge-success">{{ contrato.imovel.apelido }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="muted">Sem contrato ativo</span>
+              {% endif %}
+            </td>
+            <td>
+              <a class="btn btn-secondary btn-sm" href="{% url 'alugueis:pessoa_editar' item.obj.pk %}">Editar</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card empty-state">
+    <h2>Nenhuma pessoa cadastrada</h2>
+    <p>Adicione o primeiro inquilino para poder criar contratos de locação.</p>
+    <a class="btn btn-primary" href="{% url 'alugueis:pessoa_nova' %}">Cadastrar pessoa</a>
+  </div>
+{% endif %}
+{% endblock %}

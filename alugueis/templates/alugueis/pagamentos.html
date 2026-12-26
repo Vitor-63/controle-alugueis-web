@@ -1,0 +1,78 @@
+{% extends "alugueis/base.html" %}
+{% load alugueis_extras %}
+
+{% block title %}Pagamentos — Controle de Aluguéis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Pagamentos e estornos</h1>
+    <p class="page-subtitle">Histórico completo de baixas e estornos realizados no sistema.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a class="btn btn-secondary" href="{% url 'alugueis:pagamento_novo' %}?tipo=estorno">Registrar estorno</a>
+    <a class="btn btn-primary" href="{% url 'alugueis:pagamento_novo' %}">+ Registrar pagamento</a>
+  </div>
+</div>
+
+<div class="notice notice-info">
+  <strong>Histórico imutável:</strong> pagamentos não podem ser editados nem apagados. Se precisar desfazer um lançamento, clique em <strong>Registrar estorno</strong> e o sistema lançará o valor negativo automaticamente após sua confirmação.
+</div>
+
+<div class="toolbar">
+  <form class="search-form" method="get">
+    <label for="busca-pag" class="muted">Buscar:</label>
+    <input id="busca-pag" type="text" name="q" value="{{ busca }}" placeholder="Imóvel ou inquilino">
+    <label for="mes-pag" class="muted">Mês:</label>
+    <input id="mes-pag" type="month" name="mes" value="{{ mes_selecionado }}">
+    <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+    {% if busca or mes_selecionado %}
+      <a class="btn btn-secondary btn-sm" href="{% url 'alugueis:pagamentos' %}">Limpar</a>
+    {% endif %}
+  </form>
+</div>
+
+{% if pagamentos %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Cobrança</th>
+          <th>Inquilino</th>
+          <th>Tipo</th>
+          <th class="num">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pagamentos %}
+          <tr>
+            <td class="mono">{{ p.data|date:"d/m/Y" }}</td>
+            <td>
+              <strong>{{ p.cobranca.contrato.imovel.apelido }}</strong>
+              <div class="muted">Comp. {{ p.cobranca.competencia|date:"m/Y" }}</div>
+            </td>
+            <td>{{ p.cobranca.contrato.inquilino.nome }}</td>
+            <td>
+              {% if p.valor < 0 %}
+                <span class="badge badge-error">Estorno</span>
+              {% else %}
+                <span class="badge badge-success">Pagamento</span>
+              {% endif %}
+            </td>
+            <td class="num {% if p.valor < 0 %}valor-negativo{% else %}valor-positivo{% endif %}">
+              {{ p.valor|brl }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card empty-state">
+    <h2>Nenhum pagamento registrado</h2>
+    <p>Quando um inquilino pagar uma cobrança, registre a baixa aqui para atualizar o saldo e o painel.</p>
+    <a class="btn btn-primary" href="{% url 'alugueis:pagamento_novo' %}">Registrar primeiro pagamento</a>
+  </div>
+{% endif %}
+{% endblock %}

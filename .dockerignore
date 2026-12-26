@@ -1,0 +1,13 @@
+.venv/
+.git/
+.gitignore
+__pycache__/
+*.pyc
+*.pyo
+db.sqlite3
+.env
+.env.*
+!.env.example
+staticfiles/
+DEPLOY.md
+docker-compose.yml

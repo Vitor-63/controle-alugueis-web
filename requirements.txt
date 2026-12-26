@@ -1,0 +1,7 @@
+django>=5.2,<6
+django-axes>=8,<9
+anthropic
+gunicorn>=23,<24
+whitenoise>=6.9,<7
+psycopg[binary]>=3.2,<4
+dj-database-url>=2.3,<3

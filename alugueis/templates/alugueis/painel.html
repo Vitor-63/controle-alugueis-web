@@ -1,0 +1,127 @@
+{% extends "alugueis/base.html" %}
+{% load alugueis_extras %}
+
+{% block title %}Painel — Controle de Aluguéis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Painel do mês</h1>
+    <p class="page-subtitle">Acompanhe recebimentos, pendências e ações rápidas de {{ competencia_atual|date:"F \\d\\e Y" }}.</p>
+  </div>
+</div>
+
+<section class="quick-actions" aria-label="Ações rápidas">
+  <a class="quick-card quick-card-primary" href="{% url 'alugueis:contrato_novo' %}">
+    <strong>+ Novo contrato</strong>
+    <span>Vincule imóvel, inquilino, valor e dia de vencimento.</span>
+  </a>
+  <a class="quick-card" href="{% url 'alugueis:pagamento_novo' %}">
+    <strong>Registrar pagamento</strong>
+    <span>Dê baixa em uma cobrança ou lance um estorno guiado.</span>
+  </a>
+  <form method="post" action="{% url 'alugueis:cobrancas_gerar' %}">
+    {% csrf_token %}
+    <input type="hidden" name="mes" value="{{ competencia_atual|date:'Y-m' }}">
+    <button type="submit" class="quick-card">
+      <strong>Gerar cobranças do mês</strong>
+      <span>Cria as cobranças de {{ competencia_atual|date:"m/Y" }} sem duplicar.</span>
+    </button>
+  </form>
+</section>
+
+<section class="kpi-grid" aria-label="Indicadores principais">
+  <div class="card">
+    <div class="kpi-label">Total a receber no mês</div>
+    <div class="kpi-value">{{ total_a_receber|brl }}</div>
+    <div class="kpi-note">Competência {{ competencia_atual|date:"m/Y" }}</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Total recebido</div>
+    <div class="kpi-value">{{ total_recebido|brl }}</div>
+    <div class="kpi-note">Pagamentos líquidos do mês</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Em atraso (total)</div>
+    <div class="kpi-value">{{ total_atraso|brl }}</div>
+    <div class="kpi-note">Multa {{ total_multa|brl }} · Juros {{ total_juros|brl }}</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Contratos ativos</div>
+    <div class="kpi-value">{{ contratos_ativos }}</div>
+    <div class="kpi-note">Adimplência no mês: {{ taxa_adimplencia|percentual }}</div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card" aria-labelledby="titulo-pendencias">
+    <div class="card-header">
+      <div>
+        <h2 id="titulo-pendencias">Pendências do mês</h2>
+        <p class="muted">
+          Exibindo {{ pendencias_visiveis_qtd }} pendência(s)
+          {% if pendencias_total_qtd > pendencias_visiveis_qtd %}
+            de {{ pendencias_total_qtd }} no total
+          {% endif %}
+        </p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{% url 'alugueis:cobrancas' %}">Ver todas</a>
+    </div>
+
+    {% if pendencias %}
+      <div class="pending-list">
+        {% for item in pendencias %}
+          <article class="pending-item">
+            <div>
+              <strong>{{ item.obj.contrato.imovel.apelido }}</strong>
+              <div class="muted">
+                {{ item.obj.contrato.inquilino.nome }} · Vence em {{ item.obj.vencimento|date:"d/m/Y" }}
+                {% if item.dias > 0 %}· {{ item.dias }} dia(s) em atraso{% endif %}
+              </div>
+              <div class="muted">
+                Principal {{ item.saldo|brl }} · Multa {{ item.multa|brl }} · Juros {{ item.juros|brl }}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="badge {% if item.status_codigo == 'atrasada' %}badge-error{% else %}badge-warning{% endif %}">
+                {{ item.total|brl }}
+              </span>
+              <a class="btn btn-primary btn-sm" href="{% url 'alugueis:pagamento_novo' %}?cobranca={{ item.obj.pk }}">
+                Registrar pagamento
+              </a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% elif not tem_imoveis %}
+      <div class="empty-state">
+        <h3>Bem-vindo ao seu painel</h3>
+        <p>Comece cadastrando o primeiro imóvel e o inquilino para criar um contrato e gerar cobranças.</p>
+        <a class="btn btn-primary" href="{% url 'alugueis:imovel_novo' %}">Cadastrar primeiro imóvel</a>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>Nenhuma pendência no momento</h3>
+        <p>Todas as cobranças geradas para este mês estão quitadas ou ainda não foram geradas.</p>
+        <a class="btn btn-secondary" href="{% url 'alugueis:cobrancas' %}">Ir para Cobranças</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="titulo-resumo-financeiro">
+    <h2 id="titulo-resumo-financeiro">Resumo do mês</h2>
+    <p class="muted" style="margin:4px 0 18px;">Comparativo entre valores recebidos, em aberto e em atraso.</p>
+    {% for barra in barras_mes %}
+      <div class="bar-row">
+        <div class="bar-head">
+          <span>{{ barra.rotulo }}</span>
+          <strong>{{ barra.valor|brl }}</strong>
+        </div>
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-fill {{ barra.classe }}" style="width: {{ barra.pct }}%;"></div>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

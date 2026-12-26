@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — Controle de Aluguéis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'alugueis/styles.css' %}">
+  <script src="{% static 'alugueis/theme.js' %}"></script>
+</head>
+<body>
+  <main class="auth-wrap">
+    <section class="card auth-card">
+      <div class="auth-theme-row">
+        <button id="btn-alternar-tema" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">Modo escuro</button>
+      </div>
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">CA</span>
+        <div>
+          <h1>Controle de Aluguéis</h1>
+          <p class="muted">Acesse sua conta privada</p>
+        </div>
+      </div>
+
+      <div class="notice notice-info" style="margin-bottom:18px;">
+        <strong>Ambiente de testes:</strong> use apenas dados fictícios ao testar o sistema. Cada conta vê somente seus próprios imóveis, inquilinos e contratos.
+      </div>
+
+      {% if form.errors %}
+        <div class="notice notice-error" role="alert">
+          Usuário ou senha inválidos. Após 5 tentativas incorretas, o acesso é bloqueado temporariamente.
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <div class="form-field">
+          <label for="id_username">Nome de usuário</label>
+          <input id="id_username" type="text" name="username" autocomplete="username" autofocus required>
+        </div>
+
+        <div class="form-field">
+          <label for="id_password">Senha</label>
+          <input id="id_password" type="password" name="password" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
+      </form>
+
+      <p class="auth-footer muted">
+        Ainda não tem conta? <a href="{% url 'alugueis:cadastro' %}">Criar conta gratuita</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>

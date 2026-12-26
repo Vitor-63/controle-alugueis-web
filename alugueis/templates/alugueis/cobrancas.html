@@ -1,0 +1,97 @@
+{% extends "alugueis/base.html" %}
+{% load alugueis_extras %}
+
+{% block title %}Cobranças — Controle de Aluguéis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Cobranças</h1>
+    <p class="page-subtitle">Gere as mensalidades do mês e acompanhe principal, multa, juros e total atualizado.</p>
+  </div>
+  <form method="post" action="{% url 'alugueis:cobrancas_gerar' %}" class="search-form">
+    {% csrf_token %}
+    <label for="mes-gerar" class="muted">Competência:</label>
+    <input id="mes-gerar" type="month" name="mes" value="{{ mes_padrao_gerar }}" required>
+    <button type="submit" class="btn btn-primary">Gerar cobranças do mês</button>
+  </form>
+</div>
+
+<div class="notice notice-info">
+  <strong>Como funcionam multa e juros:</strong> a multa é cobrada uma única vez sobre o valor que ficou em aberto após o vencimento. Os juros simples correm por dia até a data de cada pagamento (parando ao quitar o principal). Estornos recalculam tudo automaticamente.
+</div>
+
+<div class="toolbar">
+  <div class="filters" aria-label="Filtrar cobranças por status">
+    <a class="filter-tab {% if filtro == 'todas' %}active{% endif %}" href="?status=todas{% if mes_selecionado %}&mes={{ mes_selecionado }}{% endif %}">Todas</a>
+    <a class="filter-tab {% if filtro == 'atrasadas' %}active{% endif %}" href="?status=atrasadas{% if mes_selecionado %}&mes={{ mes_selecionado }}{% endif %}">Em atraso</a>
+    <a class="filter-tab {% if filtro == 'abertas' %}active{% endif %}" href="?status=abertas{% if mes_selecionado %}&mes={{ mes_selecionado }}{% endif %}">Em aberto</a>
+    <a class="filter-tab {% if filtro == 'quitadas' %}active{% endif %}" href="?status=quitadas{% if mes_selecionado %}&mes={{ mes_selecionado }}{% endif %}">Quitadas</a>
+  </div>
+  <form class="search-form" method="get">
+    <input type="hidden" name="status" value="{{ filtro }}">
+    <label for="filtro-mes" class="muted">Mês:</label>
+    <input id="filtro-mes" type="month" name="mes" value="{{ mes_selecionado }}">
+    <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+    {% if mes_selecionado %}
+      <a class="btn btn-secondary btn-sm" href="?status={{ filtro }}">Todos os meses</a>
+    {% endif %}
+  </form>
+</div>
+
+{% if itens %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Imóvel / Inquilino</th>
+          <th>Competência / Vencimento</th>
+          <th class="num">Atraso</th>
+          <th class="num">Principal</th>
+          <th class="num">Multa</th>
+          <th class="num">Juros</th>
+          <th class="num">Total atualizado</th>
+          <th>Status</th>
+          <th>Ação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in itens %}
+          <tr>
+            <td>
+              <strong>{{ item.obj.contrato.imovel.apelido }}</strong>
+              <div class="muted">{{ item.obj.contrato.inquilino.nome }}</div>
+            </td>
+            <td class="mono">
+              {{ item.obj.competencia|date:"m/Y" }}
+              <div class="muted">Venc.: {{ item.obj.vencimento|date:"d/m/Y" }}</div>
+            </td>
+            <td class="num">{{ item.dias }} dia(s)</td>
+            <td class="num">{{ item.saldo|brl }}</td>
+            <td class="num">{{ item.multa|brl }}</td>
+            <td class="num">{{ item.juros|brl }}</td>
+            <td class="num"><strong>{{ item.total|brl }}</strong></td>
+            <td>
+              <span class="badge {% if item.status_codigo == 'quitada' %}badge-success{% elif item.status_codigo == 'atrasada' %}badge-error{% else %}badge-warning{% endif %}">
+                {{ item.status_rotulo }}
+              </span>
+            </td>
+            <td>
+              {% if item.status_codigo != 'quitada' %}
+                <a class="btn btn-primary btn-sm" href="{% url 'alugueis:pagamento_novo' %}?cobranca={{ item.obj.pk }}">Pagar</a>
+              {% else %}
+                <a class="btn btn-secondary btn-sm" href="{% url 'alugueis:pagamento_novo' %}?cobranca={{ item.obj.pk }}&tipo=estorno">Estornar</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card empty-state">
+    <h2>Nenhuma cobrança encontrada</h2>
+    <p>Use o botão "Gerar cobranças do mês" acima para criar as mensalidades dos contratos ativos.</p>
+  </div>
+{% endif %}
+{% endblock %}

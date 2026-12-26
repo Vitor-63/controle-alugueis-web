@@ -1,0 +1,74 @@
+{% extends "alugueis/base.html" %}
+
+{% block title %}Imóveis — Controle de Aluguéis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Imóveis</h1>
+    <p class="page-subtitle">Cadastre e acompanhe a ocupação dos seus imóveis.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'alugueis:imovel_novo' %}">+ Novo imóvel</a>
+</div>
+
+<div class="notice notice-info">
+  <strong>Proteção de dados:</strong> imóveis que possuem contrato vinculado não podem ser excluídos, evitando perda de histórico financeiro.
+</div>
+
+<div class="toolbar">
+  <div class="filters" aria-label="Filtrar imóveis por situação">
+    <a class="filter-tab {% if filtro == 'todos' %}active{% endif %}" href="?status=todos{% if busca %}&q={{ busca|urlencode }}{% endif %}">Todos</a>
+    <a class="filter-tab {% if filtro == 'alugado' %}active{% endif %}" href="?status=alugado{% if busca %}&q={{ busca|urlencode }}{% endif %}">Alugado</a>
+    <a class="filter-tab {% if filtro == 'disponivel' %}active{% endif %}" href="?status=disponivel{% if busca %}&q={{ busca|urlencode }}{% endif %}">Disponível</a>
+  </div>
+  <form class="search-form" method="get">
+    <input type="hidden" name="status" value="{{ filtro }}">
+    <label for="busca-imovel" class="muted">Buscar:</label>
+    <input id="busca-imovel" type="text" name="q" value="{{ busca }}" placeholder="Apelido ou endereço">
+    <button type="submit" class="btn btn-secondary btn-sm">Filtrar</button>
+  </form>
+</div>
+
+{% if itens %}
+  <div class="cards-grid">
+    {% for item in itens %}
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>{{ item.obj.apelido }}</h2>
+            <p class="muted">{{ item.obj.endereco }}</p>
+          </div>
+          {% if item.contrato_ativo %}
+            <span class="badge badge-success">Alugado</span>
+          {% else %}
+            <span class="badge badge-neutral">Disponível</span>
+          {% endif %}
+        </div>
+
+        {% if item.contrato_ativo %}
+          <p class="muted">Inquilino atual: <strong>{{ item.contrato_ativo.inquilino.nome }}</strong></p>
+        {% else %}
+          <p class="muted">Sem contrato ativo no momento.</p>
+        {% endif %}
+
+        <div class="card-footer">
+          <a class="btn btn-secondary btn-sm" href="{% url 'alugueis:imovel_editar' item.obj.pk %}">Editar</a>
+          {% if item.obj.tem_contrato %}
+            <button type="button" class="btn btn-secondary btn-sm" disabled title="Este imóvel possui contrato vinculado e não pode ser excluído.">
+              Protegido
+            </button>
+          {% else %}
+            <a class="btn btn-danger btn-sm" href="{% url 'alugueis:imovel_excluir' item.obj.pk %}">Excluir</a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-state">
+    <h2>Nenhum imóvel encontrado</h2>
+    <p>Cadastre um imóvel ou ajuste os filtros de busca para visualizar os registros.</p>
+    <a class="btn btn-primary" href="{% url 'alugueis:imovel_novo' %}">Cadastrar imóvel</a>
+  </div>
+{% endif %}
+{% endblock %}

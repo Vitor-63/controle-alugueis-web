@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar conta — Controle de Aluguéis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'alugueis/styles.css' %}">
+  <script src="{% static 'alugueis/theme.js' %}"></script>
+</head>
+<body>
+  <main class="auth-wrap">
+    <section class="card auth-card">
+      <div class="auth-theme-row">
+        <button id="btn-alternar-tema" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">Modo escuro</button>
+      </div>
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">CA</span>
+        <div>
+          <h1>Criar conta</h1>
+          <p class="muted">Espaço privado para seus próprios registros</p>
+        </div>
+      </div>
+
+      <div class="notice notice-info" style="margin-bottom:18px;">
+        <strong>Ambiente de testes:</strong> utilize apenas dados fictícios. Sua conta será comum (sem acesso administrativo) e isolada dos demais usuários.
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="notice notice-error" role="alert">
+            {% for erro in form.non_field_errors %}
+              <div>{{ erro }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% for field in form %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <span class="help-text">{{ field.help_text }}</span>
+            {% endif %}
+            {% if field.errors %}
+              <ul class="field-errors" role="alert">
+                {% for erro in field.errors %}
+                  <li>{{ erro }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Criar conta e entrar</button>
+      </form>
+
+      <p class="auth-footer muted">
+        Já tem conta? <a href="{% url 'alugueis:entrar' %}">Entrar</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>

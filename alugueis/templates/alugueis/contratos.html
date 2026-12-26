@@ -1,0 +1,59 @@
+{% extends "alugueis/base.html" %}
+{% load alugueis_extras %}
+
+{% block title %}Contratos — Controle de Aluguéis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Contratos</h1>
+    <p class="page-subtitle">Acompanhe vigência, valor, dia de vencimento (1 a 31), índice de reajuste, multa, juros e garantia.</p>
+  </div>
+  <a class="btn btn-primary" href="{% url 'alugueis:contrato_novo' %}">+ Novo contrato</a>
+</div>
+
+<div class="toolbar">
+  <div class="filters" aria-label="Filtrar contratos por status">
+    <a class="filter-tab {% if filtro == 'todos' %}active{% endif %}" href="?status=todos">Todos</a>
+    <a class="filter-tab {% if filtro == 'ativos' %}active{% endif %}" href="?status=ativos">Ativos</a>
+    <a class="filter-tab {% if filtro == 'encerrados' %}active{% endif %}" href="?status=encerrados">Encerrados</a>
+  </div>
+</div>
+
+{% if contratos %}
+  <div class="cards-grid">
+    {% for c in contratos %}
+      <article class="card">
+        <div class="card-header">
+          <div>
+            <h2>{{ c.imovel.apelido }}</h2>
+            <p class="muted">{{ c.inquilino.nome }}</p>
+          </div>
+          {% if c.ativo %}
+            <span class="badge badge-success">Ativo</span>
+          {% else %}
+            <span class="badge badge-neutral">Encerrado</span>
+          {% endif %}
+        </div>
+        <ul class="meta-list">
+          <li><strong>Valor mensal:</strong> {{ c.valor|brl }}</li>
+          <li><strong>Vigência:</strong> {{ c.inicio|date:"d/m/Y" }} até {{ c.fim|date:"d/m/Y" }}</li>
+          <li><strong>Vencimento:</strong> dia {{ c.dia_vencimento }} <span class="muted">(último dia nos meses curtos)</span></li>
+          <li><strong>Reajuste:</strong> {{ c.get_indice_reajuste_display }}</li>
+          <li><strong>Encargos:</strong> multa {{ c.multa_pct|percentual }} · juros {{ c.juros_mes_pct|percentual }} a.m.</li>
+          <li><strong>Garantia:</strong> {{ c.get_garantia_display }}</li>
+        </ul>
+        <div class="card-footer">
+          <a class="btn btn-secondary btn-sm" href="{% url 'alugueis:contrato_editar' c.pk %}">Editar</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-state">
+    <h2>Nenhum contrato encontrado</h2>
+    <p>Crie um contrato vinculando um imóvel, um inquilino, as datas de vigência e as regras de pagamento.</p>
+    <a class="btn btn-primary" href="{% url 'alugueis:contrato_novo' %}">Criar primeiro contrato</a>
+  </div>
+{% endif %}
+{% endblock %}

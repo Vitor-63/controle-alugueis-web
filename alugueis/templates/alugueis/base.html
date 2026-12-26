@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Controle de Aluguéis{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&family=Source+Code+Pro:wght@500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'alugueis/styles.css' %}">
+  <script src="{% static 'alugueis/theme.js' %}"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{% url 'alugueis:painel' %}">
+        <span class="brand-mark" aria-hidden="true">CA</span>
+        <span>Controle de Aluguéis</span>
+      </a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="{% url 'alugueis:painel' %}" {% if aba == 'painel' %}aria-current="page"{% endif %}>Painel</a>
+        <a href="{% url 'alugueis:imoveis' %}" {% if aba == 'imoveis' %}aria-current="page"{% endif %}>Imóveis</a>
+        <a href="{% url 'alugueis:pessoas' %}" {% if aba == 'pessoas' %}aria-current="page"{% endif %}>Pessoas</a>
+        <a href="{% url 'alugueis:contratos' %}" {% if aba == 'contratos' %}aria-current="page"{% endif %}>Contratos</a>
+        <a href="{% url 'alugueis:cobrancas' %}" {% if aba == 'cobrancas' %}aria-current="page"{% endif %}>Cobranças</a>
+        <a href="{% url 'alugueis:pagamentos' %}" {% if aba == 'pagamentos' %}aria-current="page"{% endif %}>Pagamentos</a>
+      </nav>
+      <div class="topbar-actions">
+        <button id="btn-alternar-tema" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">Modo escuro</button>
+        <a class="btn btn-secondary btn-sm" href="{% url 'alugueis:feedback' %}" {% if aba == 'feedback' %}aria-current="page"{% endif %}>Feedback</a>
+        {% if request.user.is_staff %}
+          <a class="btn btn-secondary btn-sm" href="/admin/">Admin</a>
+        {% endif %}
+        <span class="muted" aria-label="Usuário conectado">{{ request.user.username }}</span>
+        <form method="post" action="{% url 'alugueis:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary btn-sm">Sair</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      {% for message in messages %}
+        <div
+          class="notice {% if message.tags == 'success' %}notice-success{% elif message.tags == 'error' %}notice-error{% else %}notice-info{% endif %}"
+          role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}"
+        >
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{% extends "alugueis/base.html" %}
+
+{% block title %}{{ titulo }} — Controle de Aluguéis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ titulo }}</h1>
+    {% if subtitulo %}
+      <p class="page-subtitle">{{ subtitulo }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card form-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="notice notice-error" role="alert">
+        {% for erro in form.non_field_errors %}
+          <div>{{ erro }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% for field in form %}
+      <div class="form-field">
+        {% if field.field.widget.input_type == 'checkbox' %}
+          <div class="checkbox-row">
+            {{ field }}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          </div>
+        {% else %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+        {% endif %}
+
+        {% if field.help_text %}
+          <span class="help-text">{{ field.help_text }}</span>
+        {% endif %}
+
+        {% if field.errors %}
+          <ul class="field-errors" role="alert">
+            {% for erro in field.errors %}
+              <li>{{ erro }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ botao_salvar }}</button>
+      <a class="btn btn-secondary" href="{% url voltar_url %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
